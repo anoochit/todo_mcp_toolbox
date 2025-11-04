@@ -1,0 +1,75 @@
+sources:
+  todo_db:
+    kind: "sqlite"
+    # Ensure this is the correct path to your SQLite file
+    database: todo.db
+
+tools:
+  list-all-tasks:
+    kind: "sqlite-sql"
+    source: todo_db
+    description: "Lists ALL tasks (id, description, is_completed) without pagination."
+    statement: |
+      SELECT
+        id,
+        description,
+        is_completed
+      FROM tasks
+      ORDER BY id DESC;
+
+  insert-task:
+    kind: "sqlite-sql"
+    source: todo_db
+    description: "Add a new task with a description. By default, it is not completed (is_completed = 0)."
+    parameters:
+      - name: description
+        type: string
+        description: "The task description for the new task."
+    statement: |
+      INSERT INTO tasks (description, is_completed)
+      VALUES ($1, 0); 
+
+  complete-task:
+    kind: "sqlite-sql"
+    source: todo_db
+    description: "Marks an existing task as completed using its unique ID."
+    parameters:
+      - name: id
+        type: integer
+        description: "The unique integer ID of the task item to mark as complete."
+    statement: |
+      UPDATE tasks
+      SET is_completed = 1
+      WHERE id = $1;
+
+  list-incomplete-tasks:
+    kind: "sqlite-sql"
+    source: todo_db
+    description: "Lists all tasks that are NOT completed (is_completed = 0), showing id and description."
+    statement: |
+      SELECT
+        id,
+        description
+      FROM tasks
+      WHERE is_completed = 0
+      ORDER BY id DESC;
+
+  list-completed-tasks:
+    kind: "sqlite-sql"
+    source: todo_db
+    description: "Lists all tasks that are completed (is_completed = 1), showing id and description."
+    statement: |
+      SELECT
+        id,
+        description
+      FROM tasks
+      WHERE is_completed = 1
+      ORDER BY id DESC;
+
+toolsets:
+  task_tools:
+    - list-all-tasks
+    - insert-task
+    - complete-task
+    - list-incomplete-tasks
+    - list-completed-tasks
