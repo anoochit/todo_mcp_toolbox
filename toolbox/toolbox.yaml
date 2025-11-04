@@ -24,7 +24,7 @@ tools:
     parameters:
       - name: description
         type: string
-        description: "The task description for the new task."
+        description: "The task description for the new todo."
     statement: |
       INSERT INTO tasks (description, is_completed)
       VALUES ($1, 0); 
